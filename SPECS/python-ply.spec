@@ -16,11 +16,13 @@
 Name:           python-%{modname}
 Summary:        Python Lex-Yacc
 Version:        3.9
-Release:        7%{?dist}
+Release:        8%{?dist}
 License:        BSD
 URL:            http://www.dabeaz.com/ply/
 Source0:        http://www.dabeaz.com/ply/%{modname}-%{version}.tar.gz
 BuildArch:      noarch
+
+Patch1:         Make-MD5-fingerprint-FIPS-compatible.patch
 
 %description
 PLY is a straightforward lex/yacc implementation. Here is a list of its 
@@ -85,7 +87,12 @@ Python 3 version.
 %endif # with python3
 
 %prep
-%autosetup -c
+%autosetup -c -N
+
+pushd %{modname}-%{version}
+%patch1 -p1
+popd
+
 %if %{with python2}
 cp -ai %{modname}-%{version} python2
 find python2/example/ -type f -exec chmod -x {} ';'
@@ -157,6 +164,10 @@ popd
 %endif # with python3
 
 %changelog
+* Mon Nov 11 2019 Christian Heimes <cheimes@redhat.com> - 3.9-8
+- Make MD5 fingerprint FIPS compliant
+- Resolves: rhbz#1747490
+
 * Fri Jun 15 2018 Charalampos Stratakis <cstratak@redhat.com> - 3.9-7
 - Conditionalize the python2 subpackage
 
